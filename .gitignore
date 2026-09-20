@@ -1,0 +1,15 @@
+.env
+*.log
+
+storage/backups/*
+storage/logs/*
+
+.vscode/
+.idea/
+
+.DS_Store
+Thumbs.db
+
+# B2BMarket local files
+compose.before-*.yaml
+http500.html

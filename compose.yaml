@@ -1,0 +1,126 @@
+services:
+
+  nginx:
+    image: nginx:alpine
+    container_name: b2bmarket-nginx
+    restart: unless-stopped
+
+    ports:
+      - "${APP_PORT}:80"
+
+    volumes:
+      - ./src:/var/www/html:ro
+      - app_storage:/var/www/html/storage:ro
+      - app_bootstrap_cache:/var/www/html/bootstrap/cache:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+    depends_on:
+      - app
+
+    networks:
+      - frontend
+      - backend
+
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+
+    container_name: b2bmarket-app
+    restart: unless-stopped
+
+    working_dir: /var/www/html
+
+    volumes:
+      - ./src:/var/www/html
+      - app_storage:/var/www/html/storage
+      - app_bootstrap_cache:/var/www/html/bootstrap/cache
+
+    environment:
+      TZ: ${TZ}
+
+    command: >
+      sh -lc "
+      mkdir -p
+      storage/app/public
+      storage/framework/cache/data
+      storage/framework/sessions
+      storage/framework/views
+      storage/logs
+      bootstrap/cache
+      &&
+      chown -R www-data:www-data storage bootstrap/cache
+      &&
+      chmod -R 775 storage bootstrap/cache
+      &&
+      php-fpm
+      "
+
+    depends_on:
+      - postgres
+      - redis
+
+    networks:
+      - backend
+      - database
+
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: b2bmarket-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    networks:
+      - database
+
+
+  redis:
+    image: redis:8-alpine
+    container_name: b2bmarket-redis
+    restart: unless-stopped
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+
+    volumes:
+      - redis_data:/data
+
+    networks:
+      - backend
+
+
+networks:
+
+  frontend:
+    driver: bridge
+
+  backend:
+    driver: bridge
+
+  database:
+    driver: bridge
+
+
+volumes:
+
+  postgres_data:
+
+  redis_data:
+
+  app_storage:
+
+  app_bootstrap_cache:
