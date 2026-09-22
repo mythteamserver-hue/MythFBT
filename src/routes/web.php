@@ -1,7 +1,77 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Auth\MemberAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::view('/', 'welcome')->name('home');
+
+Route::middleware('guest:web')->group(function () {
+
+    Route::get(
+        '/member/login',
+        [MemberAuthController::class, 'showLogin']
+    )->name('member.login');
+
+    Route::post(
+        '/member/login',
+        [MemberAuthController::class, 'login']
+    );
+
+    Route::get(
+        '/member/register',
+        [MemberAuthController::class, 'showRegister']
+    )->name('member.register');
+
+    Route::post(
+        '/member/register',
+        [MemberAuthController::class, 'register']
+    );
+
+});
+
+Route::middleware('auth:web')->group(function () {
+
+    Route::view(
+        '/member/dashboard',
+        'member.dashboard'
+    )->name('member.dashboard');
+
+    Route::post(
+        '/member/logout',
+        [MemberAuthController::class, 'logout']
+    )->name('member.logout');
+
+});
+
+Route::prefix('admin')->group(function () {
+
+    Route::middleware('guest:admin')->group(function () {
+
+        Route::get(
+            '/login',
+            [AdminAuthController::class, 'showLogin']
+        )->name('admin.login');
+
+        Route::post(
+            '/login',
+            [AdminAuthController::class, 'login']
+        );
+
+    });
+
+    Route::middleware('auth:admin')->group(function () {
+
+        Route::view(
+            '/dashboard',
+            'admin.dashboard'
+        )->name('admin.dashboard');
+
+        Route::post(
+            '/logout',
+            [AdminAuthController::class, 'logout']
+        )->name('admin.logout');
+
+    });
+
 });

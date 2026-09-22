@@ -12,10 +12,37 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+
+        $middleware->redirectGuestsTo(
+            function (Request $request): string {
+
+                if (
+                    $request->is('admin') ||
+                    $request->is('admin/*')
+                ) {
+                    return route('admin.login');
+                }
+
+                return route('member.login');
+            }
+        );
+
+        $middleware->redirectUsersTo(
+            function (Request $request): string {
+
+                if (
+                    $request->is('admin') ||
+                    $request->is('admin/*')
+                ) {
+                    return route('admin.dashboard');
+                }
+
+                return route('member.dashboard');
+            }
+        );
+
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
-    })->create();
+        //
+    })
+    ->create();

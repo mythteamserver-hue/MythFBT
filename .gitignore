@@ -13,3 +13,5 @@ Thumbs.db
 # B2BMarket local files
 compose.before-*.yaml
 http500.html
+/src/bootstrap/*.before-*.php
+/backups/
