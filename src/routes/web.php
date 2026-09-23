@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Auth\MemberAuthController;
+use App\Http\Controllers\Marketplace\MemberListingController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -85,3 +86,53 @@ Route::prefix('admin')->group(function () {
     });
 
 });
+
+
+Route::prefix('member/listings')
+    ->middleware([
+        'auth:web',
+        'account.active:web',
+    ])
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [
+                MemberListingController::class,
+                'index',
+            ]
+        )->name('member.listings.index');
+
+
+        Route::get(
+            '/create',
+            [
+                MemberListingController::class,
+                'create',
+            ]
+        )->name('member.listings.create');
+
+
+        Route::get(
+            '/{uuid}',
+            [
+                MemberListingController::class,
+                'show',
+            ]
+        )
+            ->whereUuid('uuid')
+            ->name('member.listings.show');
+
+
+        Route::post(
+            '/',
+            [
+                MemberListingController::class,
+                'store',
+            ]
+        )->name('member.listings.store');
+
+    });
+
+
+

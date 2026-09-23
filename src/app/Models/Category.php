@@ -38,4 +38,10 @@ class Category extends Model
             ->orderBy('sort_order')
             ->orderBy('name');
     }
+
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
+    }
 }
+
