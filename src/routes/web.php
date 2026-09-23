@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
+
 Route::middleware('guest:web')->group(function () {
 
     Route::get(
@@ -30,7 +31,11 @@ Route::middleware('guest:web')->group(function () {
 
 });
 
-Route::middleware('auth:web')->group(function () {
+
+Route::middleware([
+    'auth:web',
+    'account.active:web',
+])->group(function () {
 
     Route::view(
         '/member/dashboard',
@@ -43,6 +48,7 @@ Route::middleware('auth:web')->group(function () {
     )->name('member.logout');
 
 });
+
 
 Route::prefix('admin')->group(function () {
 
@@ -60,7 +66,11 @@ Route::prefix('admin')->group(function () {
 
     });
 
-    Route::middleware('auth:admin')->group(function () {
+
+    Route::middleware([
+        'auth:admin',
+        'account.active:admin',
+    ])->group(function () {
 
         Route::view(
             '/dashboard',

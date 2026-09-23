@@ -13,15 +13,24 @@ class SessionCookieServiceProvider extends ServiceProvider
             return;
         }
 
-        $cookieName = (
+        $isAdmin = (
             $request->is('admin') ||
             $request->is('admin/*')
-        )
-            ? 'b2bmarket_admin_session'
-            : 'b2bmarket_session';
+        );
+
+        if ($isAdmin) {
+
+            config([
+                'session.cookie' => 'b2bmarket_admin_session',
+                'session.lifetime' => 30,
+            ]);
+
+            return;
+        }
 
         config([
-            'session.cookie' => $cookieName,
+            'session.cookie' => 'b2bmarket_session',
+            'session.lifetime' => 120,
         ]);
     }
 }

@@ -8,6 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -85,6 +87,31 @@ class MemberAuthController extends Controller
             ],
         ]);
 
+        $email = mb_strtolower(
+            $credentials['email']
+        );
+
+        $throttleKey = $this->throttleKey(
+            $email,
+            $request
+        );
+
+        if (
+            RateLimiter::tooManyAttempts(
+                $throttleKey,
+                5
+            )
+        ) {
+            $seconds = RateLimiter::availableIn(
+                $throttleKey
+            );
+
+            throw ValidationException::withMessages([
+                'email' => "登入失敗次數過多，請 {$seconds} 秒後再試。",
+            ]);
+        }
+
+        $credentials['email'] = $email;
         $credentials['status'] = 'active';
 
         $success = Auth::guard('web')->attempt(
@@ -92,11 +119,20 @@ class MemberAuthController extends Controller
             $request->boolean('remember')
         );
 
-        throw_unless(
-            $success,
-            ValidationException::withMessages([
+        if (! $success) {
+
+            RateLimiter::hit(
+                $throttleKey,
+                60
+            );
+
+            throw ValidationException::withMessages([
                 'email' => '帳號、密碼錯誤或帳號尚未啟用。',
-            ])
+            ]);
+        }
+
+        RateLimiter::clear(
+            $throttleKey
         );
 
         $request->session()->regenerate();
@@ -118,5 +154,15 @@ class MemberAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('member.login');
+    }
+
+    private function throttleKey(
+        string $email,
+        Request $request
+    ): string {
+        return 'member-login:'
+            . Str::lower($email)
+            . '|'
+            . $request->ip();
     }
 }
