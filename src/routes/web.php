@@ -133,6 +133,3 @@ Route::prefix('member/listings')
         )->name('member.listings.store');
 
     });
-
-
-

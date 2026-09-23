@@ -62,4 +62,3 @@ class User extends Authenticatable
         return $this->hasMany(Listing::class);
     }
 }
-
