@@ -233,7 +233,7 @@
                                     === $type
                                 )
                             >
-                                {{ $type }}
+                                {{ __('listing.types.' . $type) }}
                             </option>
 
                         @endforeach
@@ -267,7 +267,7 @@
                                     === $condition
                                 )
                             >
-                                {{ $condition }}
+                                {{ __('listing.conditions.' . $condition) }}
                             </option>
 
                         @endforeach

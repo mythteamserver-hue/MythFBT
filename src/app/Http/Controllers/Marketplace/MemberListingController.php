@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Marketplace\StoreListingDraftRequest;
+use App\Http\Requests\Marketplace\UpdateListingDraftRequest;
 use App\Models\Category;
 use App\Models\Listing;
 use App\Services\Marketplace\ListingDraftService;
@@ -13,8 +14,9 @@ use Illuminate\View\View;
 
 class MemberListingController extends Controller
 {
-    public function index(Request $request): View
-    {
+    public function index(
+        Request $request
+    ): View {
         $user = $request->user('web');
 
         $listings = Listing::query()
@@ -32,24 +34,20 @@ class MemberListingController extends Controller
     }
 
 
-    public function create(Request $request): View
-    {
-        $categories = Category::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get([
-                'id',
-                'parent_id',
-                'name',
-            ]);
-
+    public function create(
+        Request $request
+    ): View {
         return view(
             'member.listings.create',
             [
-                'categories' => $categories,
-                'listingTypes' => Listing::TYPES,
-                'conditions' => Listing::CONDITIONS,
+                'categories' =>
+                    $this->activeCategories(),
+
+                'listingTypes' =>
+                    Listing::TYPES,
+
+                'conditions' =>
+                    Listing::CONDITIONS,
             ]
         );
     }
@@ -59,22 +57,22 @@ class MemberListingController extends Controller
         StoreListingDraftRequest $request,
         ListingDraftService $service
     ): RedirectResponse {
-        $user = $request->user('web');
-
         $listing = $service->create(
-            $user,
+            $request->user('web'),
             $request->validated()
         );
 
         return redirect()
-            ->route('member.listings.index')
+            ->route(
+                'member.listings.show',
+                [
+                    'uuid' =>
+                        $listing->uuid,
+                ]
+            )
             ->with(
                 'success',
                 '商品草稿建立成功。'
-            )
-            ->with(
-                'created_listing_uuid',
-                $listing->uuid
             );
     }
 
@@ -83,16 +81,15 @@ class MemberListingController extends Controller
         Request $request,
         string $uuid
     ): View {
-        $user = $request->user('web');
+        $listing = $this->ownedListing(
+            $request,
+            $uuid
+        );
 
-        $listing = Listing::query()
-            ->where('user_id', $user->id)
-            ->where('uuid', $uuid)
-            ->with([
-                'category',
-                'images',
-            ])
-            ->firstOrFail();
+        $listing->load([
+            'category',
+            'images',
+        ]);
 
         return view(
             'member.listings.show',
@@ -100,5 +97,105 @@ class MemberListingController extends Controller
                 'listing' => $listing,
             ]
         );
+    }
+
+
+    public function edit(
+        Request $request,
+        string $uuid
+    ): View {
+        $listing = $this->ownedListing(
+            $request,
+            $uuid
+        );
+
+        abort_unless(
+            in_array(
+                $listing->status,
+                Listing::EDITABLE_STATUSES,
+                true
+            ),
+            403,
+            '此商品目前狀態不可編輯。'
+        );
+
+        return view(
+            'member.listings.edit',
+            [
+                'listing' =>
+                    $listing,
+
+                'categories' =>
+                    $this->activeCategories(),
+
+                'listingTypes' =>
+                    Listing::TYPES,
+
+                'conditions' =>
+                    Listing::CONDITIONS,
+            ]
+        );
+    }
+
+
+    public function update(
+        UpdateListingDraftRequest $request,
+        ListingDraftService $service,
+        string $uuid
+    ): RedirectResponse {
+        $listing = $this->ownedListing(
+            $request,
+            $uuid
+        );
+
+        $listing = $service->update(
+            $request->user('web'),
+            $listing,
+            $request->validated()
+        );
+
+        return redirect()
+            ->route(
+                'member.listings.show',
+                [
+                    'uuid' =>
+                        $listing->uuid,
+                ]
+            )
+            ->with(
+                'success',
+                '商品資料更新成功。'
+            );
+    }
+
+
+    private function ownedListing(
+        Request $request,
+        string $uuid
+    ): Listing {
+        return Listing::query()
+            ->where(
+                'user_id',
+                $request->user('web')->id
+            )
+            ->where(
+                'uuid',
+                $uuid
+            )
+            ->firstOrFail();
+    }
+
+
+    private function activeCategories()
+    {
+        return Category::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get([
+                'id',
+                'parent_id',
+                'name',
+            ]);
     }
 }

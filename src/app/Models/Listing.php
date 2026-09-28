@@ -63,6 +63,12 @@ class Listing extends Model
         self::STATUS_ARCHIVED,
     ];
 
+    public const EDITABLE_STATUSES = [
+        self::STATUS_DRAFT,
+        self::STATUS_REJECTED,
+        self::STATUS_HIDDEN,
+    ];
+
 
     protected $fillable = [
         'user_id',

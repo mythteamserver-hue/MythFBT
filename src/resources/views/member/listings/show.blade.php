@@ -198,13 +198,36 @@
             ＋ 建立新商品
         </a>
 
+
+        @if (
+            in_array(
+                $listing->status,
+                \App\Models\Listing::EDITABLE_STATUSES,
+                true
+            )
+        )
+
+            <a
+                href="{{ route(
+                    'member.listings.edit',
+                    [
+                        'uuid' => $listing->uuid,
+                    ]
+                ) }}"
+                class="button primary"
+            >
+                編輯商品
+            </a>
+
+        @endif
+
     </div>
 
 
     <div class="card">
 
         <span class="badge">
-            {{ $listing->status }}
+            {{ __('listing.statuses.' . $listing->status) }}
         </span>
 
         <h1>
@@ -239,7 +262,7 @@
                 </div>
 
                 <div class="value">
-                    {{ $listing->listing_type }}
+                    {{ __('listing.types.' . $listing->listing_type) }}
                 </div>
 
             </div>
@@ -252,7 +275,7 @@
                 </div>
 
                 <div class="value">
-                    {{ $listing->item_condition ?? '不適用' }}
+                    {{ $listing->item_condition ? __('listing.conditions.' . $listing->item_condition) : __('listing.not_applicable') }}
                 </div>
 
             </div>

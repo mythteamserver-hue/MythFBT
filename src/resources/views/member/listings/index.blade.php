@@ -360,12 +360,12 @@
 
 
                             <td>
-                                {{ $listing->listing_type }}
+                                {{ __('listing.types.' . $listing->listing_type) }}
                             </td>
 
 
                             <td>
-                                {{ $listing->item_condition ?? '—' }}
+                                {{ $listing->item_condition ? __('listing.conditions.' . $listing->item_condition) : __('listing.not_applicable') }}
                             </td>
 
 
@@ -413,10 +413,10 @@
                                 <span
                                     class="
                                         badge
-                                        status-{{ $listing->status }}
+                                        status-{{ __('listing.statuses.' . $listing->status) }}
                                     "
                                 >
-                                    {{ $listing->status }}
+                                    {{ __('listing.statuses.' . $listing->status) }}
                                 </span>
 
                             </td>

@@ -114,6 +114,28 @@ Route::prefix('member/listings')
 
 
         Route::get(
+            '/{uuid}/edit',
+            [
+                MemberListingController::class,
+                'edit',
+            ]
+        )
+            ->whereUuid('uuid')
+            ->name('member.listings.edit');
+
+
+        Route::patch(
+            '/{uuid}',
+            [
+                MemberListingController::class,
+                'update',
+            ]
+        )
+            ->whereUuid('uuid')
+            ->name('member.listings.update');
+
+
+        Route::get(
             '/{uuid}',
             [
                 MemberListingController::class,
