@@ -161,6 +161,10 @@
 
     </div>
 
+    @if (\Illuminate\Support\Facades\Route::has('forum.index'))
+        <p><a href="{{ route('forum.index') }}">討論區</a></p>
+    @endif
+
     <form
         method="POST"
         action="{{ route('member.logout') }}"

@@ -26,7 +26,7 @@ B2BMarket 內的 `b2bmarket/forum-core` 是可單獨發版的 Laravel 套件。C
 
 `http://127.0.0.1:8014/` 顯示插件 API 版本及測試角色。從 `http://127.0.0.1:8014/forum` 可瀏覽示範分類、版面及主題。測試站使用獨立 SQLite 資料庫及測試身分。
 
-C2 在測試站開放論壇閱讀。B2BMarket 的 `config/forum.php` 保留正式路由關閉，整合階段再開放。C2 的 PostgreSQL 驗證使用隔離資料庫。
+C2 在測試站開放論壇閱讀，PostgreSQL 驗證使用隔離資料庫。
 
 C3 測試站支援會員發文、引用回覆、編輯及軟刪除。從 `http://127.0.0.1:8014/admin/forum` 可審核內容或調整版面年齡限制。本機測試站使用示範身分、獨立 Session 與檔案限流，請維持 loopback 綁定。啟動腳本只會初始化測試站本身的 SQLite、金鑰及示範資料。B2BMarket 設定沿用既有 guards 並以 Redis 限流。
 
@@ -49,3 +49,11 @@ C3 開工讀數為 5 小時剩餘 100%（晚上 8:52 重設）、7 天剩餘 100
 - `packages/forum-board-rules` 是獨立 Composer 範例。到插件管理安裝 `b2bmarket/board-rules`，設定版面 slug 為 `general` 與版規提示後啟用，可到示範主題驗證顯示。
 
 C4 開工讀數為 5 小時剩餘 74%（晚上 8:52 重設）、7 天剩餘 96%（11 月 20 日重設），上下文剩餘 57%。
+
+## I1 B2BMarket 整合
+
+B2BMarket 在 `127.0.0.1:8013` 提供 `/forum`、`/admin/forum` 與 `/admin/plugins`。會員和管理員沿用既有登入及 Session，插件管理限超級管理員。部署時先執行 migration，再以 `php artisan db:seed --class=ForumFoundationSeeder --force` 建立預設分類和版面。可用 `FORUM_ENABLED=false` 暫停掛載論壇路由，若已快取設定和路由，須重新建立快取。
+
+預設版面包含唯讀的官方公告與系統更新，發布流程在 I2 接上。開發站的示範帳號與模擬插件維持在獨立測試站。B2BMarket 的插件清單由宿主設定，初始為空。
+
+I1 開工讀數為 5 小時剩餘 53%（晚上 8:52 重設）、7 天剩餘 93%（11 月 20 日重設），上下文剩餘 53%。

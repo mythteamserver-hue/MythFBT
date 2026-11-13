@@ -4,22 +4,12 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ForumPublicReadTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        config(['forum.public_middleware' => []]);
-        require base_path('vendor/b2bmarket/forum-core/routes/web.php');
-        Route::getRoutes()->refreshNameLookups();
-    }
 
     public function test_public_pages_exclude_private_boards_and_unpublished_content(): void
     {

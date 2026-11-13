@@ -13,7 +13,6 @@ use B2BMarket\ForumCore\Workbench\MockAdultVerification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -26,11 +25,9 @@ class ForumPluginTest extends TestCase
         parent::setUp();
 
         require_once base_path('packages/forum-core/workbench/bootstrap/MockAdultVerification.php');
-        config(['forum.write_routes' => true, 'forum.rate_limit_store' => 'array', 'forum.plugins' => [
+        config(['forum.rate_limit_store' => 'array', 'forum.plugins' => [
             BoardRulesPlugin::class, MockAdultVerification::class, DependentForumPlugin::class, IncompatibleForumPlugin::class,
         ]]);
-        require base_path('vendor/b2bmarket/forum-core/routes/web.php');
-        Route::getRoutes()->refreshNameLookups();
     }
 
     public function test_plugin_lifecycle_controls_sidebar_routes_navigation_and_audit(): void

@@ -9,7 +9,6 @@ use B2BMarket\ForumCore\Identity\ForumIdentity;
 use B2BMarket\ForumCore\Identity\ForumRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -21,9 +20,7 @@ class ForumWriteTest extends TestCase
     {
         parent::setUp();
 
-        config(['forum.write_routes' => true, 'forum.rate_limit_store' => env('FORUM_TEST_RATE_STORE', 'array')]);
-        require base_path('vendor/b2bmarket/forum-core/routes/web.php');
-        Route::getRoutes()->refreshNameLookups();
+        config(['forum.rate_limit_store' => env('FORUM_TEST_RATE_STORE', 'array')]);
     }
 
     public function test_member_can_post_quote_edit_and_delete_own_content(): void

@@ -161,6 +161,13 @@
 
     </div>
 
+    @if (\Illuminate\Support\Facades\Route::has('forum.admin.index') && in_array(auth('admin')->user()->role, ['moderator', 'admin', 'super_admin'], true))
+        <p><a href="{{ route('forum.admin.index') }}">論壇審核</a></p>
+        @if (auth('admin')->user()->role === 'super_admin')
+            <p><a href="{{ route('forum.admin.plugins.index') }}">插件管理</a></p>
+        @endif
+    @endif
+
     <form
         method="POST"
         action="{{ route('admin.logout') }}"
