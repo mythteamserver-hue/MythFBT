@@ -14,6 +14,11 @@ class ForumThread extends Model
 {
     use SoftDeletes;
 
+    protected function casts(): array
+    {
+        return ['published_at' => 'datetime', 'metadata' => 'array'];
+    }
+
     public function board(): BelongsTo
     {
         return $this->belongsTo(ForumBoard::class, 'forum_board_id');

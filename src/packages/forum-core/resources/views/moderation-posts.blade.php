@@ -3,6 +3,7 @@
 @section('title', $thread->title)
 
 @section('content')
+    @if (session('success'))<p role="status">{{ session('success') }}</p>@endif
     <a href="{{ route('forum.admin.index') }}">論壇審核</a>
     <h1>{{ $thread->title }}</h1>
     @foreach ($posts as $post)

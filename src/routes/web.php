@@ -4,9 +4,10 @@ use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Auth\MemberAuthController;
 use App\Http\Controllers\Marketplace\MemberListingController;
 use App\Http\Controllers\Marketplace\MemberListingImageController;
+use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', PortalController::class)->name('home');
 
 
 Route::middleware('guest:web')->group(function () {

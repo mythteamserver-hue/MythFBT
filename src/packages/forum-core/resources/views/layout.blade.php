@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title')｜論壇</title>
+    @yield('head')
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; background: #f4f6f9; color: #172638; font-family: "Source Sans 3", "Microsoft JhengHei", sans-serif; line-height: 1.65; }
@@ -28,7 +29,11 @@
     </style>
 </head>
 <body>
-<header><nav aria-label="論壇導覽"><a href="{{ route('forum.index') }}">討論區</a></nav></header>
+<header><nav aria-label="網站導覽">
+    @section('navigation')
+        <a href="{{ route('forum.index') }}">討論區</a>
+    @show
+</nav></header>
 <main>
     @if (isset($errors) && $errors->any())
         <ul role="alert">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>

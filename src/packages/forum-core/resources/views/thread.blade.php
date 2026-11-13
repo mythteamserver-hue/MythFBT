@@ -1,10 +1,21 @@
 @extends('forum-core::layout')
 
 @section('title', $thread->title)
+@section('head')
+    @if ($seo)
+        @include('forum-core::seo', $seo)
+    @else
+        <meta name="robots" content="noindex, nofollow">
+    @endif
+@endsection
 
 @section('content')
     <a href="{{ route('forum.board', [$board->slug]) }}">{{ $board->name }}</a>
     <h1>{{ $thread->title }}</h1>
+    @if ($thread->metadata['version'] ?? null)<p class="label">版本 {{ $thread->metadata['version'] }}</p>@endif
+    @if ($thread->metadata['release_type'] ?? null)
+        <p class="label">{{ ['FEATURE' => '新功能', 'FIX' => '修正', 'SECURITY' => '安全', 'MAINTENANCE' => '維護'][$thread->metadata['release_type']] ?? $thread->metadata['release_type'] }}</p>
+    @endif
     @if ($sidebar)
         <aside aria-label="版面資訊">@foreach ($sidebar as $text)<p>{{ $text }}</p>@endforeach</aside>
     @endif

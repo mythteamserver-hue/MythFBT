@@ -4,6 +4,9 @@
 
 @section('content')
     <h1>論壇審核</h1>
+    @if ($actor->role !== \B2BMarket\ForumCore\Identity\ForumRole::Moderator)
+        <a href="{{ route('forum.admin.publish') }}">發布官方文章</a>
+    @endif
     @if ($actor->role === \B2BMarket\ForumCore\Identity\ForumRole::SuperAdmin)
         <a href="{{ route('forum.admin.plugins.index') }}">插件管理</a>
     @endif

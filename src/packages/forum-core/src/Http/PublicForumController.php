@@ -10,6 +10,7 @@ use B2BMarket\ForumCore\Plugins\PluginRegistry;
 use B2BMarket\ForumCore\Plugins\ThreadSidebarPlugin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PublicForumController
@@ -49,7 +50,8 @@ class PublicForumController
 
         $posts = $thread->posts()->publiclyVisible()->orderBy('id')->paginate(20);
 
-        $openingId = $thread->openingPost()->firstOrFail()->id;
+        $opening = $thread->openingPost()->publiclyVisible()->firstOrFail();
+        $openingId = $opening->id;
 
         $sidebar = [];
         foreach ($plugins->enabled(ThreadSidebarPlugin::class, ForumHook::ThreadSidebar) as [$plugin, $settings]) {
@@ -59,6 +61,34 @@ class PublicForumController
             }
         }
 
-        return view('forum-core::thread', compact('board', 'thread', 'posts', 'access', 'openingId', 'sidebar'));
+        $seo = null;
+        if (ForumBoard::query()->publiclyVisible()->whereKey($board->id)->exists()) {
+            $canonical = route('forum.thread', [$board->slug, $thread->id, $thread->slug]);
+            $article = in_array($thread->thread_type, ['ANNOUNCEMENT', 'UPDATE', 'GUIDE'], true);
+            $description = Str::limit(Str::squish(strip_tags(Str::markdown($opening->content, [
+                'html_input' => 'strip', 'allow_unsafe_links' => false, 'max_nesting_level' => 20,
+            ]))), 150);
+            $seo = [
+                'seoTitle' => $thread->title, 'description' => $description, 'canonical' => $canonical,
+                'openGraphType' => 'article',
+                'structuredData' => ['@context' => 'https://schema.org', '@graph' => [
+                    [
+                        '@type' => $article ? 'Article' : 'DiscussionForumPosting',
+                        'headline' => $thread->title, 'description' => $description,
+                        'url' => $canonical, 'datePublished' => $thread->published_at->toAtomString(),
+                    ],
+                    [
+                        '@type' => 'BreadcrumbList',
+                        'itemListElement' => [
+                            ['@type' => 'ListItem', 'position' => 1, 'name' => '討論區', 'item' => route('forum.index')],
+                            ['@type' => 'ListItem', 'position' => 2, 'name' => $board->name, 'item' => route('forum.board', $board->slug)],
+                            ['@type' => 'ListItem', 'position' => 3, 'name' => $thread->title, 'item' => $canonical],
+                        ],
+                    ],
+                ]],
+            ];
+        }
+
+        return view('forum-core::thread', compact('board', 'thread', 'posts', 'access', 'openingId', 'sidebar', 'seo'));
     }
 }

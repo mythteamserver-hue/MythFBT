@@ -4,7 +4,9 @@ use B2BMarket\ForumCore\Http\ForumModerationController;
 use B2BMarket\ForumCore\Http\ForumPluginController;
 use B2BMarket\ForumCore\Http\ForumPluginPageController;
 use B2BMarket\ForumCore\Http\ForumPostingController;
+use B2BMarket\ForumCore\Http\OfficialPublishingController;
 use B2BMarket\ForumCore\Http\PrivateForumResponse;
+use B2BMarket\ForumCore\Http\PublicationsController;
 use B2BMarket\ForumCore\Http\PublicForumController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +19,11 @@ Route::middleware([...config('forum.public_middleware'), PrivateForumResponse::c
 
 Route::get('/forum-plugins/{vendor}/{name}', ForumPluginPageController::class)
     ->middleware([...config('forum.public_middleware'), PrivateForumResponse::class])->name('forum.plugins.page');
+
+Route::middleware(config('forum.public_middleware'))->group(function (): void {
+    Route::get('/announcements', [PublicationsController::class, 'announcements'])->name('announcements');
+    Route::get('/updates', [PublicationsController::class, 'updates'])->name('updates');
+});
 
 if (config('forum.write_routes')) {
     Route::middleware([...config('forum.admin_middleware'), PrivateForumResponse::class])->prefix('admin/plugins')->name('forum.admin.plugins.')->group(function (): void {
@@ -32,6 +39,8 @@ if (config('forum.write_routes')) {
     });
 
     Route::middleware([...config('forum.admin_middleware'), PrivateForumResponse::class])->prefix('admin/forum')->name('forum.admin.')->group(function (): void {
+        Route::get('/publish', [OfficialPublishingController::class, 'create'])->name('publish');
+        Route::post('/publish', [OfficialPublishingController::class, 'store'])->name('publish.store');
         Route::get('/', [ForumModerationController::class, 'index'])->name('index');
         Route::get('/threads/{threadId}', [ForumModerationController::class, 'show'])->name('show');
         Route::patch('/threads/{threadId}', [ForumModerationController::class, 'thread'])->name('thread');
