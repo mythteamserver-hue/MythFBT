@@ -153,6 +153,43 @@
             border-radius: 12px;
         }
 
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 16px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .image-grid img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: contain;
+            background: #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .image-form {
+            display: grid;
+            gap: 8px;
+            justify-items: start;
+            margin-top: 16px;
+        }
+
+        .image-form input {
+            max-width: 100%;
+        }
+
+        .image-form button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #991b1b;
+        }
+
         @media (max-width: 700px) {
 
             .page {
@@ -445,23 +482,54 @@
         </div>
 
 
-        <div class="images">
+        @php($imageLimit = \App\Services\Marketplace\ListingImageService::MAX_IMAGES)
 
-            <strong>商品圖片</strong>
+        <section class="images" aria-labelledby="listing-images">
+            <h2 id="listing-images">商品圖片</h2>
+            <p>已上傳 {{ $listing->images->count() }} / {{ $imageLimit }} 張</p>
 
-            <br><br>
-
-            目前圖片數量：
-            {{ $listing->images->count() }}
-
-            @if ($listing->images->isEmpty())
-
-                <br>
-                尚未上傳商品圖片。
-
+            @if (session('success'))
+                <p role="status">{{ session('success') }}</p>
             @endif
 
-        </div>
+            @foreach ($errors->get('image') as $message)
+                <p class="error" role="alert">{{ $message }}</p>
+            @endforeach
+            @foreach ($errors->get('alt_text') as $message)
+                <p class="error" role="alert">{{ $message }}</p>
+            @endforeach
+
+            @if ($listing->images->isNotEmpty())
+                <ul class="image-grid">
+                    @foreach ($listing->images as $image)
+                        <li>
+                            <img
+                                src="{{ route('member.listings.images.show', ['uuid' => $listing->uuid, 'image' => $image->id]) }}"
+                                alt="{{ $image->alt_text ?? $listing->title . '的商品圖片' }}"
+                                loading="lazy"
+                            >
+                            @if ($image->is_cover)
+                                <span>封面</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if (in_array($listing->status, \App\Models\Listing::EDITABLE_STATUSES, true) && $listing->images->count() < $imageLimit)
+                <form class="image-form" method="post" enctype="multipart/form-data"
+                    action="{{ route('member.listings.images.store', ['uuid' => $listing->uuid]) }}">
+                    @csrf
+                    <label for="listing-image">圖片檔案</label>
+                    <input id="listing-image" name="image" type="file"
+                        accept="image/jpeg,image/png,image/webp" aria-describedby="image-formats" required>
+                    <small id="image-formats">支援 JPG、PNG、WebP，單張上限 10 MB。</small>
+                    <label for="image-alt-text">圖片說明（選填）</label>
+                    <input id="image-alt-text" name="alt_text" type="text" maxlength="255" value="{{ old('alt_text') }}">
+                    <button class="button primary" type="submit">上傳圖片</button>
+                </form>
+            @endif
+        </section>
 
 
     </div>

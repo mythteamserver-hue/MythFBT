@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Auth\MemberAuthController;
 use App\Http\Controllers\Marketplace\MemberListingController;
+use App\Http\Controllers\Marketplace\MemberListingImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -111,6 +112,16 @@ Route::prefix('member/listings')
                 'create',
             ]
         )->name('member.listings.create');
+
+
+        Route::post('/{uuid}/images', [MemberListingImageController::class, 'store'])
+            ->whereUuid('uuid')
+            ->name('member.listings.images.store');
+
+        Route::get('/{uuid}/images/{image}', [MemberListingImageController::class, 'show'])
+            ->whereUuid('uuid')
+            ->whereNumber('image')
+            ->name('member.listings.images.show');
 
 
         Route::get(
