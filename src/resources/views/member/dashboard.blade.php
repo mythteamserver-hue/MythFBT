@@ -164,6 +164,10 @@
     @if (\Illuminate\Support\Facades\Route::has('forum.index'))
         <p><a href="{{ route('forum.index') }}">討論區</a></p>
     @endif
+    @if (\Illuminate\Support\Facades\Route::has('member.notifications'))
+        <p><a href="{{ route('member.notifications') }}">站內通知</a></p>
+        <p><a href="{{ route('forum.member.subscriptions') }}">追蹤主題</a></p>
+    @endif
 
     <form
         method="POST"

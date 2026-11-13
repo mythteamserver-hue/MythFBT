@@ -4,6 +4,7 @@
 
 @section('content')
     <h1>論壇審核</h1>
+    <p><a href="{{ route('forum.admin.reports') }}">論壇檢舉（{{ $openReports }} 件待處理）</a></p>
     @if ($actor->role !== \B2BMarket\ForumCore\Identity\ForumRole::Moderator)
         <a href="{{ route('forum.admin.publish') }}">發布官方文章</a>
     @endif

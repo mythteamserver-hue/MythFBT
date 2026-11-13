@@ -29,6 +29,12 @@
 @section('content')
     <section class="portal-hero">
         <h1>B2BMarket</h1>
+        @if ($forumEnabled)
+            <form method="get" action="{{ route('forum.search') }}">
+                <label>搜尋論壇<input type="search" name="q" maxlength="120" required></label>
+                <button>搜尋</button>
+            </form>
+        @endif
         <p class="portal-stats">有效會員 {{ number_format($memberCount) }} · 公開商品 {{ number_format($listingCount) }}@if ($forumEnabled) · 公開主題 {{ number_format($threadCount) }}@endif</p>
     </section>
 

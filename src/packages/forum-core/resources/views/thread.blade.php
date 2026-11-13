@@ -20,6 +20,13 @@
         <aside aria-label="版面資訊">@foreach ($sidebar as $text)<p>{{ $text }}</p>@endforeach</aside>
     @endif
     @if ($thread->isLocked())<p class="label">此主題已鎖定。</p>@endif
+    @if ($engagement !== null)
+        <form method="post" action="{{ route('forum.member.subscription', $thread->id) }}">
+            @csrf
+            <button name="enabled" value="{{ $engagement['subscribed'] ? '0' : '1' }}">{{ $engagement['subscribed'] ? '取消追蹤' : '追蹤主題' }}</button>
+        </form>
+        @include('forum-core::engagement', ['target' => [$thread->id], 'reactionKey' => 'thread:'.$thread->id, 'targetLabel' => '主題'])
+    @endif
     @php($canWrite = config('forum.write_routes') && !$thread->isLocked() && $access->canWrite($board))
     @foreach ($posts as $post)
         <article id="post-{{ $post->id }}">
@@ -48,6 +55,9 @@
                         <button>{{ $post->id === $openingId ? '刪除整個主題' : '刪除回覆' }}</button>
                     </form>
                 </details>
+            @endif
+            @if ($engagement !== null)
+                @include('forum-core::engagement', ['target' => [$thread->id, $post->id], 'reactionKey' => 'post:'.$post->id, 'targetLabel' => '貼文'])
             @endif
         </article>
     @endforeach

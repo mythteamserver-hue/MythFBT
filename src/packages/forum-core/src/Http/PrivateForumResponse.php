@@ -10,7 +10,7 @@ class PrivateForumResponse
 {
     public function handle(Request $request, Closure $next): Response
     {
-        foreach (['threadId', 'postId', 'boardId'] as $parameter) {
+        foreach (['threadId', 'postId', 'boardId', 'reportId'] as $parameter) {
             $id = $request->route($parameter);
             abort_if($id !== null && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false, 404);
         }

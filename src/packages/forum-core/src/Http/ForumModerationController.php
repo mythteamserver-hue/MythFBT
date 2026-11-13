@@ -12,6 +12,7 @@ use B2BMarket\ForumCore\Plugins\ForumHook;
 use B2BMarket\ForumCore\Plugins\PluginRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -30,7 +31,9 @@ class ForumModerationController
             }
         }
 
-        return view('forum-core::moderation', compact('actor', 'boards', 'threads', 'pluginLinks'));
+        $openReports = DB::table('forum_reports')->where('status', 'open')->count();
+
+        return view('forum-core::moderation', compact('actor', 'boards', 'threads', 'pluginLinks', 'openReports'));
     }
 
     public function show(ForumAccess $access, string $threadId): View

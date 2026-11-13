@@ -2,12 +2,22 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Auth\MemberAuthController;
+use App\Http\Controllers\ForumNotificationsController;
 use App\Http\Controllers\Marketplace\MemberListingController;
 use App\Http\Controllers\Marketplace\MemberListingImageController;
 use App\Http\Controllers\PortalController;
+use B2BMarket\ForumCore\Http\PrivateForumResponse;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', PortalController::class)->name('home');
+
+if (config('forum.public_routes') && config('forum.write_routes')) {
+    Route::middleware(['auth:web', 'account.active:web', PrivateForumResponse::class])->group(function () {
+        Route::get('/member/notifications', [ForumNotificationsController::class, 'index'])->name('member.notifications');
+        Route::post('/member/notifications/{notification}/read', [ForumNotificationsController::class, 'read'])
+            ->whereUuid('notification')->name('member.notifications.read');
+    });
+}
 
 
 Route::middleware('guest:web')->group(function () {

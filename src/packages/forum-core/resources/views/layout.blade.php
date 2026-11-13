@@ -10,7 +10,7 @@
         body { margin: 0; background: #f4f6f9; color: #172638; font-family: "Source Sans 3", "Microsoft JhengHei", sans-serif; line-height: 1.65; }
         main, nav { width: min(58rem, calc(100% - 2rem)); margin: auto; }
         header { background: #16283c; padding: .8rem 0; }
-        header a { color: #fff; font-weight: bold; }
+        header a { color: #fff; font-weight: bold; margin-right: .75rem; }
         main { padding: 1.5rem 0 3rem; }
         h1, h2, h3 { line-height: 1.35; }
         a { color: #15569b; }
@@ -32,12 +32,14 @@
 <header><nav aria-label="網站導覽">
     @section('navigation')
         <a href="{{ route('forum.index') }}">討論區</a>
+        <a href="{{ route('forum.search') }}">搜尋</a>
     @show
 </nav></header>
 <main>
     @if (isset($errors) && $errors->any())
         <ul role="alert">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
     @endif
+    @if (session('success'))<p role="status">{{ session('success') }}</p>@endif
     @yield('content')
 </main>
 </body>

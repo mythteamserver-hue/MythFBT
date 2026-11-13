@@ -2,6 +2,7 @@
 
 namespace B2BMarket\ForumCore\Models;
 
+use B2BMarket\ForumCore\Identity\ForumAccess;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -43,6 +44,13 @@ class ForumThread extends Model
     protected function publiclyVisible(Builder $query): void
     {
         $query->whereHas('board', fn (Builder $board) => $board->publiclyVisible());
+        $this->publishedContent($query);
+    }
+
+    #[Scope]
+    protected function readableBy(Builder $query, ForumAccess $access): void
+    {
+        $query->whereHas('board', fn (Builder $board) => $board->readableBy($access));
         $this->publishedContent($query);
     }
 

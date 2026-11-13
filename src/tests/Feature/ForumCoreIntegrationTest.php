@@ -25,7 +25,7 @@ class ForumCoreIntegrationTest extends TestCase
     public function test_member_and_administrator_with_the_same_id_own_only_their_respective_content(): void
     {
         $member = $this->member();
-        $admin = $this->admin('super_admin');
+        $admin = $this->admin('super_admin', id: $member->getKey());
         $this->assertSame($member->getKey(), $admin->getKey());
 
         $this->actingAs($member, 'web');
@@ -86,14 +86,20 @@ class ForumCoreIntegrationTest extends TestCase
         ]);
     }
 
-    private function admin(string $role, string $status = 'active'): Admin
+    private function admin(string $role, string $status = 'active', ?int $id = null): Admin
     {
-        return Admin::query()->create([
+        $admin = new Admin([
             'name' => '論壇測試管理員',
             'email' => 'forum-admin@example.test',
             'password' => Str::random(32),
             'role' => $role,
             'status' => $status,
         ]);
+        if ($id !== null) {
+            $admin->setAttribute($admin->getKeyName(), $id);
+        }
+        $admin->save();
+
+        return $admin;
     }
 }

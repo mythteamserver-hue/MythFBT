@@ -10,6 +10,7 @@ use B2BMarket\ForumCore\Plugins\PluginRegistry;
 use B2BMarket\ForumCore\Plugins\ThreadSidebarPlugin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -89,6 +90,21 @@ class PublicForumController
             ];
         }
 
-        return view('forum-core::thread', compact('board', 'thread', 'posts', 'access', 'openingId', 'sidebar', 'seo'));
+        $member = $access->member();
+        $engagement = null;
+        if (config('forum.write_routes') && $member !== null) {
+            $engagement = [
+                'subscribed' => DB::table('forum_thread_subscriptions')
+                    ->where(['user_id' => $member->id, 'thread_id' => $thread->id])->exists(),
+                'reactions' => DB::table('forum_reactions')->where('user_id', $member->id)
+                    ->where(function ($query) use ($thread, $posts): void {
+                        $query->where(['reactable_type' => 'thread', 'reactable_id' => $thread->id])
+                            ->orWhere(fn ($post) => $post->where('reactable_type', 'post')
+                                ->whereIn('reactable_id', $posts->getCollection()->modelKeys()));
+                    })->get()->groupBy(fn ($reaction) => $reaction->reactable_type.':'.$reaction->reactable_id),
+            ];
+        }
+
+        return view('forum-core::thread', compact('board', 'thread', 'posts', 'access', 'openingId', 'sidebar', 'seo', 'engagement'));
     }
 }
