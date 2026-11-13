@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.9.0',
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.9.1',
     [string]$WixDirectory
 )
 $ErrorActionPreference = 'Stop'
