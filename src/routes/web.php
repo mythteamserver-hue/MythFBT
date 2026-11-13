@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Auth\MemberAuthController;
+use App\Http\Controllers\ForumInstallController;
 use App\Http\Controllers\ForumNotificationsController;
 use App\Http\Controllers\Marketplace\MemberListingController;
 use App\Http\Controllers\Marketplace\MemberListingImageController;
@@ -9,7 +10,13 @@ use App\Http\Controllers\PortalController;
 use B2BMarket\ForumCore\Http\PrivateForumResponse;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', PortalController::class)->name('home');
+if (config('forum-install.standalone')) {
+    Route::redirect('/', '/forum')->name('home');
+    Route::get('/install', [ForumInstallController::class, 'show'])->name('forum.install.show');
+    Route::post('/install', [ForumInstallController::class, 'store'])->middleware('throttle:10,1')->name('forum.install.store');
+} else {
+    Route::get('/', PortalController::class)->name('home');
+}
 
 if (config('forum.public_routes') && config('forum.write_routes')) {
     Route::middleware(['auth:web', 'account.active:web', PrivateForumResponse::class])->group(function () {
@@ -100,6 +107,7 @@ Route::prefix('admin')->group(function () {
 });
 
 
+if (! config('forum-install.standalone')) {
 Route::prefix('member/listings')
     ->middleware([
         'auth:web',
@@ -177,3 +185,4 @@ Route::prefix('member/listings')
         )->name('member.listings.store');
 
     });
+}

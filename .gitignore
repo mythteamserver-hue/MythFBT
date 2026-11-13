@@ -15,3 +15,4 @@ compose.before-*.yaml
 http500.html
 /src/bootstrap/*.before-*.php
 /backups/
+/dist/

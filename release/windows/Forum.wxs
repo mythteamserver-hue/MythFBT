@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="B2BMarket Forum" Language="1028" Version="$(var.Version)" Manufacturer="B2BMarket" UpgradeCode="7BCA5956-C98C-4A7A-AE28-B75CC7FA89E2" Codepage="950">
+    <Package InstallerVersion="500" Compressed="yes" Platform="x64" InstallScope="perMachine" />
+    <MajorUpgrade DowngradeErrorMessage="此電腦已安裝較新的論壇版本。" />
+    <MediaTemplate EmbedCab="yes" />
+    <Condition Message="需要 Windows x64。">Installed OR Msix64</Condition>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.License)" />
+    <UIRef Id="WixUI_InstallDir" />
+    <UIRef Id="WixUI_ErrorProgressText" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="B2BMarket Forum">
+          <Component Id="Payload" Guid="*" Win64="yes">
+            <File Id="ForumArchive" Name="B2BMarket-Forum.zip" Source="$(var.Zip)" KeyPath="yes" />
+          </Component>
+          <Component Id="Launcher" Guid="*" Win64="yes">
+            <File Id="LaunchScript" Source="$(var.Source)\Launch-Forum.ps1" KeyPath="yes" />
+          </Component>
+          <Component Id="LauncherShortcut" Guid="*" Win64="yes">
+            <File Id="LaunchCmd" Source="$(var.Source)\Launch-Forum.cmd" KeyPath="yes">
+              <Shortcut Id="ForumShortcut" Directory="ProgramMenuFolder" Name="啟動 B2BMarket Forum" Advertise="yes" WorkingDirectory="INSTALLFOLDER" />
+            </File>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+    <Feature Id="Forum" Title="B2BMarket Forum" Level="1">
+      <ComponentRef Id="Payload" />
+      <ComponentRef Id="Launcher" />
+      <ComponentRef Id="LauncherShortcut" />
+    </Feature>
+  </Product>
+</Wix>

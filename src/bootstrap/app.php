@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->appendToGroup('web', \App\Http\Middleware\RequireForumInstallation::class);
 
         $middleware->alias([
             'account.active' => App\Http\Middleware\EnsureAccountIsActive::class,
@@ -47,6 +48,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->dontFlash(['install_token']);
     })
     ->create();
