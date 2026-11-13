@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Forum\B2BMarketForumIdentity;
+use B2BMarket\ForumCore\Identity\ForumIdentity;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(ForumIdentity::class, B2BMarketForumIdentity::class);
     }
 
     /**

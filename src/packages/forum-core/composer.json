@@ -1,0 +1,23 @@
+{
+    "name": "b2bmarket/forum-core",
+    "description": "Forum and plugin contracts for Laravel hosts",
+    "type": "library",
+    "version": "0.1.0-dev",
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^13.17",
+        "composer/semver": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "B2BMarket\\ForumCore\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "B2BMarket\\ForumCore\\ForumCoreServiceProvider"
+            ]
+        }
+    }
+}

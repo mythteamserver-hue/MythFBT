@@ -1,0 +1,14 @@
+{
+    "name": "b2bmarket/forum-board-rules",
+    "description": "Board rules example plugin for Forum Core",
+    "type": "library",
+    "version": "1.0.0",
+    "require": {
+        "b2bmarket/forum-core": "0.1.0-dev"
+    },
+    "autoload": {
+        "psr-4": {
+            "B2BMarket\\ForumBoardRules\\": "src/"
+        }
+    }
+}

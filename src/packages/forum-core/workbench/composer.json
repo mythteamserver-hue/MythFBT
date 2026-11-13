@@ -1,0 +1,8 @@
+{
+    "name": "b2bmarket/forum-workbench",
+    "autoload": {
+        "psr-4": {
+            "B2BMarket\\ForumWorkbench\\": "app/"
+        }
+    }
+}
