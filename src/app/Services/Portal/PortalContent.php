@@ -5,6 +5,8 @@ namespace App\Services\Portal;
 use App\Models\Category;
 use App\Models\Listing;
 use App\Models\User;
+use B2BMarket\ForumCore\ForumPermissions;
+use B2BMarket\ForumCore\Identity\ForumAccess;
 use B2BMarket\ForumCore\Models\ForumThread;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -39,8 +41,10 @@ final class PortalContent
             ];
         });
 
-        $forum = $forumEnabled ? $this->cached('forum', function (): array {
-            $public = ForumThread::query()->publiclyVisible();
+        $access = $forumEnabled ? app(ForumAccess::class) : null;
+        $audience = $forumEnabled ? app(ForumPermissions::class)->context($access->member())['id'] : null;
+        $forum = $forumEnabled ? $this->cached('forum', function () use ($access): array {
+            $public = ForumThread::query()->publiclyVisible()->readableBy($access);
             $discussion = (clone $public)->whereNotIn('thread_type', ['ANNOUNCEMENT', 'UPDATE']);
             $announcements = (clone $public)->where('thread_type', 'ANNOUNCEMENT');
 
@@ -52,7 +56,7 @@ final class PortalContent
                 'maintenance' => $this->threads($announcements->whereJsonContains('metadata->maintenance', true), 1)[0] ?? null,
                 'threadCount' => $public->count(),
             ];
-        }) : [];
+        }, ':group-'.($audience ?? 'none')) : [];
 
         return $market + $forum + [
             'forumEnabled' => $forumEnabled,
@@ -71,10 +75,10 @@ final class PortalContent
             ->get(['id', 'forum_board_id', 'title', 'slug', 'published_at', 'metadata'])->toArray();
     }
 
-    private function cached(string $group, callable $load): mixed
+    private function cached(string $group, callable $load, string $audience = ''): mixed
     {
         $revision = Cache::get("portal:{$group}:revision", 'initial');
 
-        return Cache::remember("portal:{$group}:snapshot:{$revision}", 60, $load);
+        return Cache::remember("portal:{$group}:snapshot:{$revision}{$audience}", 60, $load);
     }
 }

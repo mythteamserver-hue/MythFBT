@@ -1,6 +1,7 @@
 @extends('forum-core::layout')
 
 @section('title', 'B2BMarket')
+@section('search-strip', '')
 @section('head')
     @include('forum-core::seo', ['seoTitle' => 'B2BMarket', 'canonical' => route('home'), 'description' => '瀏覽商城商品、官方公告與社群討論。'])
     <style>

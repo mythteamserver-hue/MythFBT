@@ -1,0 +1,1 @@
+<nav class="crumb" aria-label="版面路徑"><a href="{{ route('forum.index') }}">討論區</a>@foreach($breadcrumbs as $crumb) ／ <a href="{{ route('forum.board', $crumb['slug']) }}">{{ $crumb['name'] }}</a>@endforeach</nav>

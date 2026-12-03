@@ -6,6 +6,7 @@
 @endsection
 
 @section('content')
+    <div class="crumb"><a href="{{ route('forum.index') }}">討論區</a> ／ {{ $title }}</div>
     <h1>{{ $title }}</h1>
     <ul class="entries">
         @forelse ($threads as $thread)

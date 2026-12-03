@@ -1,4 +1,4 @@
-@extends('forum-core::layout')
+@extends('forum-core::admin-layout')
 
 @section('title', '論壇審核')
 
@@ -15,9 +15,11 @@
         <p><a href="{{ route('forum.plugins.page', explode('/', $id)) }}">{{ $label }}</a></p>
     @endforeach
     @if ($actor->role !== \B2BMarket\ForumCore\Identity\ForumRole::Moderator)
-        <h2>版面年齡限制</h2>
+        <details class="panel">
+        <summary class="panel-title">版面年齡限制</summary>
+        <div class="panel-body">
         @foreach ($boards as $board)
-            <form method="post" action="{{ route('forum.admin.board', $board->id) }}">
+            <form class="admin-board-form" method="post" action="{{ route('forum.admin.board', $board->id) }}">
                 @csrf
                 @method('PATCH')
                 <strong>{{ $board->name }}</strong>
@@ -30,12 +32,14 @@
                 <button>更新年齡限制</button>
             </form>
         @endforeach
+        </div></details>
     @endif
     <h2>主題</h2>
     @foreach ($threads as $thread)
         <article>
             <h3><a href="{{ route('forum.admin.show', $thread->id) }}">{{ $thread->title }}</a></h3>
             <p>{{ $thread->board->name }} · {{ $thread->status }} @if($thread->is_pinned) · 置頂 @endif @if($thread->isLocked()) · 鎖定 @endif</p>
+            <details><summary>管理此主題</summary>
             <form method="post" action="{{ route('forum.admin.thread', $thread->id) }}">
                 @csrf
                 @method('PATCH')
@@ -53,6 +57,7 @@
                 <label>理由<input name="reason" maxlength="1000" required></label>
                 <button>執行審核</button>
             </form>
+            </details>
         </article>
     @endforeach
     {{ $threads->links('pagination::bootstrap-5') }}

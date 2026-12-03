@@ -49,6 +49,7 @@ class ForumHostIntegrationTest extends TestCase
             ->assertRedirect(route('forum.admin.index'));
         Auth::forgetGuards();
         $this->get('/admin/forum')->assertOk()->assertSee('論壇審核');
+        $this->get('/admin/dashboard')->assertOk()->assertSee(route('forum.admin.plugins.index'));
         $this->get('/admin/plugins')->assertOk();
         $this->get('/member/dashboard')->assertRedirect(route('member.login'));
     }

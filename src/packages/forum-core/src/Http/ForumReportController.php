@@ -2,6 +2,7 @@
 
 namespace B2BMarket\ForumCore\Http;
 
+use B2BMarket\ForumCore\ForumPermissions;
 use B2BMarket\ForumCore\Identity\ForumAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,11 +13,13 @@ class ForumReportController
 {
     public function index(ForumAccess $access): View
     {
-        $access->requireModerator();
+        $actor = $access->requireModerator();
         $reports = DB::table('forum_reports as reports')->leftJoin('forum_posts as posts', function ($join): void {
             $join->on('reports.reportable_id', '=', 'posts.id')->where('reports.reportable_type', 'post');
         })->select('reports.*', 'posts.thread_id')->orderByRaw("CASE WHEN reports.status = 'open' THEN 0 ELSE 1 END")
-            ->orderByDesc('reports.id')->simplePaginate(20);
+            ->orderByDesc('reports.id');
+        app(ForumPermissions::class)->scopeReports($reports, $actor, 'reports');
+        $reports = $reports->simplePaginate(20);
 
         return view('forum-core::reports', compact('reports'));
     }
@@ -27,7 +30,9 @@ class ForumReportController
         $data = $request->validate(['status' => ['required', 'in:resolved,dismissed'], 'reason' => ['required', 'string', 'max:1000']]);
 
         DB::transaction(function () use ($request, $reportId, $admin, $data): void {
-            $updated = DB::table('forum_reports')->where('id', $reportId)->where('status', 'open')->update([
+            $reports = DB::table('forum_reports')->where('id', $reportId)->where('status', 'open');
+            app(ForumPermissions::class)->scopeReports($reports, $admin);
+            $updated = $reports->update([
                 'status' => $data['status'], 'resolved_by_admin_id' => $admin->id, 'resolved_at' => now(), 'updated_at' => now(),
             ]);
             abort_unless($updated, 404);

@@ -1,5 +1,6 @@
 @extends('forum-core::layout')
 @section('title', '安裝論壇')
+@section('search-strip', '')
 @section('navigation')
     <strong style="color:white">B2BMarket Forum</strong>
 @endsection

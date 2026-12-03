@@ -3,6 +3,10 @@
 use App\Services\Forum\ForumInstaller;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('forum:check-version')->everySixHours()->withoutOverlapping();
+Schedule::command('forum:plugins:check')->hourly()->withoutOverlapping();
 
 Artisan::command('forum:install', function (ForumInstaller $installer): int {
     if (! $installer->pending()) {

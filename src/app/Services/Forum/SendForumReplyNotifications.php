@@ -5,6 +5,9 @@ namespace App\Services\Forum;
 use App\Models\User;
 use App\Notifications\ForumReplyNotification;
 use B2BMarket\ForumCore\Events\ForumContentPublished;
+use B2BMarket\ForumCore\ForumPermissions;
+use B2BMarket\ForumCore\Identity\ForumActor;
+use B2BMarket\ForumCore\Identity\ForumRole;
 use B2BMarket\ForumCore\Models\ForumThread;
 use Illuminate\Support\Facades\DB;
 
@@ -29,6 +32,10 @@ class SendForumReplyNotifications
                 $query->orWhere('id', $thread->user_id);
             }
         })->when($post->user_id !== null, fn ($query) => $query->where('id', '<>', $post->user_id))
-            ->eachById(fn (User $member) => $member->notify(new ForumReplyNotification($event)));
+            ->eachById(function (User $member) use ($thread, $event): void {
+                if (app(ForumPermissions::class)->allowed($thread->board, 'view', new ForumActor($member->id, ForumRole::Member))) {
+                    $member->notify(new ForumReplyNotification($event));
+                }
+            });
     }
 }

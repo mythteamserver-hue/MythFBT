@@ -50,6 +50,10 @@ for ($attempt = 0; $attempt -lt 12; $attempt++) {
 }
 if (-not $ready) { throw '資料庫或快取尚未就緒。修正連線後可重跑本指令。' }
 
+foreach ($command in @('config:clear', 'route:clear', 'view:clear')) {
+    Invoke-ForumDocker @compose exec -T app php artisan $command --no-interaction --quiet
+}
+
 $settings = Get-Content -LiteralPath $envFile | ConvertFrom-StringData
 $base = "http://127.0.0.1:$($settings.FORUM_PORT)"
 $reply = Invoke-WebRequest "$base/install" -SkipHttpErrorCheck -TimeoutSec 15

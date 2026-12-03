@@ -15,10 +15,19 @@ final class PluginRegistry
     /** @var array<string, ForumPlugin> */
     private array $plugins = [];
 
+    /** @var list<string> */
+    private array $unavailable = [];
+
     public function __construct(Container $container)
     {
         foreach (config('forum.plugins', []) as $class) {
-            $plugin = $container->make($class);
+            try {
+                $plugin = $container->make($class);
+            } catch (\Throwable) {
+                $this->unavailable[] = (string) $class;
+
+                continue;
+            }
             if (! $plugin instanceof ForumPlugin) {
                 throw new LogicException("Invalid forum plugin: {$class}");
             }
@@ -52,6 +61,11 @@ final class PluginRegistry
     public function all(): array
     {
         return $this->plugins;
+    }
+
+    public function unavailable(): array
+    {
+        return $this->unavailable;
     }
 
     public function installed(): Collection

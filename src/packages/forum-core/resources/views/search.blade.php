@@ -1,5 +1,6 @@
 @extends('forum-core::layout')
 @section('title', '搜尋論壇')
+@section('search-strip', '')
 
 @section('content')
     <h1>搜尋論壇</h1>

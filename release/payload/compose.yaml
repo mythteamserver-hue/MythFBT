@@ -4,7 +4,7 @@ services:
     image: nginx:alpine
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${FORUM_PORT}:80"
+      - "${FORUM_BIND_ADDRESS:-127.0.0.1}:${FORUM_PORT}:80"
     volumes:
       - ./src/public:/var/www/html/public:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
@@ -28,6 +28,7 @@ services:
       APP_LOCALE: zh_TW
       FORUM_STANDALONE: "true"
       FORUM_INSTALL_TOKEN: ${FORUM_INSTALL_TOKEN}
+      FORUM_GITHUB_READ_TOKEN: ${FORUM_GITHUB_READ_TOKEN:-}
       DB_CONNECTION: pgsql
       DB_HOST: ${FORUM_DB_HOST:-postgres}
       DB_PORT: ${FORUM_DB_PORT:-5432}
@@ -47,7 +48,7 @@ services:
       - |
         mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
         chown -R www-data:www-data storage bootstrap/cache
-        exec php-fpm
+        exec php-fpm -d opcache.validate_timestamps=0
   postgres:
     profiles: [local]
     image: postgres:17-alpine

@@ -1,0 +1,1 @@
+<span class="decoration-sprite" role="img" aria-label="{{ $name }}" style="--art-width:{{ $width }}px;--art-ratio:{{ $width }}/{{ $height }};background-image:url('{{ $art['url'] }}');background-size:{{ $art['columns']*100 }}% {{ $art['rows']*100 }}%;background-position:{{ $art['x'] }}% {{ $art['y'] }}%"></span>

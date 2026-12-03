@@ -16,3 +16,25 @@ http500.html
 /src/bootstrap/*.before-*.php
 /backups/
 /dist/
+/.ai/handoff/
+
+# Public source repository: local credentials and runtime data
+.env.*
+!.env.example
+*.env
+auth.json
+.npmrc
+.git-credentials
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.sql
+*.bak
+/src/packages/forum-core/resources/editor/build/
+/src/resources/forum-build.json
+.playwright-mcp/

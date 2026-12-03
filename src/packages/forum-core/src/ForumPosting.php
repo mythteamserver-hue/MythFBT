@@ -24,12 +24,18 @@ final readonly class ForumPosting
             $thread->forceFill([
                 'uuid' => Str::uuid()->toString(), 'user_id' => $actor->id, 'title' => $title,
                 'slug' => Str::limit(Str::slug($title, '-', null), 180, '') ?: 'topic',
-                'status' => 'published', 'published_at' => now(),
+                'status' => $board->requires_review ? 'draft' : 'published', 'published_at' => $board->requires_review ? null : now(),
             ]);
             $board->threads()->save($thread);
             $opening = $this->savePost($thread, $actor->id, $content);
-            $thread->forceFill(['last_post_id' => $opening->id, 'last_post_at' => $opening->created_at])->save();
-            event(new ForumContentPublished($thread->id, $opening->id, true));
+            if ($board->requires_review) {
+                $opening->forceFill(['status' => 'moderated'])->save();
+                app(ForumReview::class)->submit($opening, 'thread', $content, $title);
+                $thread->setAttribute('review_pending', true);
+            } else {
+                $thread->forceFill(['last_post_id' => $opening->id, 'last_post_at' => $opening->created_at])->save();
+                event(new ForumContentPublished($thread->id, $opening->id, true));
+            }
 
             return $thread;
         });
@@ -40,11 +46,18 @@ final readonly class ForumPosting
         $actor = $this->access->requireMember();
 
         return DB::transaction(function () use ($actor, $boardSlug, $threadId, $content, $parentId): ForumThread {
-            $thread = $this->writableThread($boardSlug, $threadId);
+            $thread = $this->writableThread($boardSlug, $threadId, 'reply');
             if ($parentId !== null) {
                 $thread->posts()->publiclyVisible()->findOrFail($parentId);
             }
             $post = $this->savePost($thread, $actor->id, $content, $parentId);
+            if ($thread->board->requires_review) {
+                $post->forceFill(['status' => 'moderated'])->save();
+                app(ForumReview::class)->submit($post, 'reply', $content);
+                $thread->setAttribute('review_pending', true);
+
+                return $thread;
+            }
             $thread->forceFill([
                 'posts_count' => $thread->posts_count + 1,
                 'last_post_id' => $post->id,
@@ -61,7 +74,7 @@ final readonly class ForumPosting
         $actor = $this->access->requireMember();
 
         return DB::transaction(function () use ($actor, $boardSlug, $threadId, $postId, $content, $title): ForumThread {
-            $thread = $this->writableThread($boardSlug, $threadId);
+            $thread = $this->writableThread($boardSlug, $threadId, 'edit');
             $post = $thread->posts()->publiclyVisible()->findOrFail($postId);
             abort_unless($actor->owns($post->user_id, $post->admin_id), 404);
             $isOpening = $thread->openingPost()->firstOrFail()->is($post);
@@ -74,6 +87,14 @@ final readonly class ForumPosting
                 $post->delete();
                 $thread->refreshPostSummary();
             } else {
+                if ($thread->board->requires_review) {
+                    app(ForumReview::class)->submit($post, 'edit', $content, $isOpening ? $title : null);
+                    $thread->setAttribute('review_pending', true);
+
+                    return $thread;
+                }
+                DB::table('forum_content_reviews')->where('post_id', $post->id)->where('status', 'pending')
+                    ->update(['status' => 'withdrawn', 'revision' => DB::raw('revision + 1'), 'resolved_at' => now(), 'updated_at' => now()]);
                 if ($isOpening && $title !== null) {
                     abort_unless($actor->owns($thread->user_id, $thread->admin_id), 404);
                     $thread->forceFill(['title' => $title])->save();
@@ -85,17 +106,17 @@ final readonly class ForumPosting
         });
     }
 
-    private function board(string $slug): ForumBoard
+    private function board(string $slug, string $ability = 'create'): ForumBoard
     {
         $board = ForumBoard::query()->readableBy($this->access)->where('slug', $slug)->lockForUpdate()->firstOrFail();
-        abort_unless($this->access->canWrite($board), 403);
+        abort_unless($this->access->can($board, $ability), 403);
 
         return $board;
     }
 
-    private function writableThread(string $boardSlug, string $threadId): ForumThread
+    private function writableThread(string $boardSlug, string $threadId, string $ability): ForumThread
     {
-        $thread = $this->board($boardSlug)->threads()->publishedContent()->lockForUpdate()->findOrFail($threadId);
+        $thread = $this->board($boardSlug, $ability)->threads()->publishedContent()->lockForUpdate()->findOrFail($threadId);
         abort_if($thread->isLocked(), 403);
 
         return $thread;

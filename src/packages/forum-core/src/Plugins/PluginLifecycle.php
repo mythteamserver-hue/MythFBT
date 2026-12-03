@@ -16,8 +16,9 @@ final readonly class PluginLifecycle
     {
         $admin = $this->access->requireModerator();
         abort_unless($admin->role === ForumRole::SuperAdmin, 403);
-        $plugin = $this->plugins->all()[$id] ?? abort(404);
-        $manifest = $plugin->manifest();
+        $plugin = $this->plugins->all()[$id] ?? null;
+        abort_unless($plugin || in_array($action, ['disable', 'uninstall'], true), 404);
+        $manifest = $plugin?->manifest();
 
         DB::transaction(function () use ($id, $action, $settings, $plugin, $manifest, $admin): void {
             $table = DB::table('forum_plugins');

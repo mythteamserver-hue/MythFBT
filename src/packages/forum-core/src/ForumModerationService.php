@@ -27,7 +27,9 @@ final readonly class ForumModerationService
             }
 
             $thread = ForumThread::query()->lockForUpdate()->findOrFail($id);
+            $this->access->assertModerates($thread->forum_board_id);
             if ($action === 'move') {
+                $this->access->assertModerates((int) $destination);
                 abort_if($thread->forum_board_id !== $source, 409);
                 abort_unless(
                     $boards[$source]->age_requirement === $boards[$destination]->age_requirement
@@ -35,6 +37,7 @@ final readonly class ForumModerationService
                     422,
                     '只能移至存取條件相同的版面。',
                 );
+                abort_unless(app(ForumPermissions::class)->sameAudience($source, (int) $destination), 422, '只能移至群組閱讀權限相同的版面。');
                 $metadata = ['from_board_id' => $source, 'to_board_id' => $destination];
             }
 
@@ -58,6 +61,7 @@ final readonly class ForumModerationService
 
         DB::transaction(function () use ($actor, $threadId, $postId, $action, $reason): void {
             $thread = ForumThread::query()->lockForUpdate()->findOrFail($threadId);
+            $this->access->assertModerates($thread->forum_board_id);
             $post = $thread->posts()->findOrFail($postId);
             $from = $action === 'hide' ? 'published' : 'hidden';
             abort_unless($post->status === $from, 422);
@@ -73,10 +77,12 @@ final readonly class ForumModerationService
         abort_if($actor->role === ForumRole::Moderator, 403);
 
         DB::transaction(function () use ($actor, $id, $ageRequirement, $reason): void {
+            app(ForumBoardTree::class)->lockStructure();
             $board = ForumBoard::query()->lockForUpdate()->findOrFail($id);
             $previous = $board->age_requirement;
             $board->forceFill(['age_requirement' => $ageRequirement])->save();
             $this->log($actor, 'change_age_requirement', 'board', $board->id, $reason, ['from' => $previous, 'to' => $ageRequirement]);
+            app(ForumBoardTree::class)->structureChanged($actor);
         });
     }
 

@@ -3,6 +3,7 @@
 namespace B2BMarket\ForumCore\Http;
 
 use B2BMarket\ForumCore\ForumModerationService;
+use B2BMarket\ForumCore\ForumPermissions;
 use B2BMarket\ForumCore\Identity\ForumAccess;
 use B2BMarket\ForumCore\Identity\ForumRole;
 use B2BMarket\ForumCore\Models\ForumBoard;
@@ -21,8 +22,9 @@ class ForumModerationController
     public function index(ForumAccess $access, PluginRegistry $plugins): View
     {
         $actor = $access->requireModerator();
-        $boards = ForumBoard::query()->orderBy('name')->get();
-        $threads = ForumThread::query()->with('board')->latest('id')->paginate(20);
+        $scope = $access->moderatorBoards();
+        $boards = ForumBoard::query()->when($scope !== null, fn ($q) => $q->whereIn('id', $scope))->orderBy('name')->get();
+        $threads = ForumThread::query()->when($scope !== null, fn ($q) => $q->whereIn('forum_board_id', $scope))->with('board')->latest('id')->paginate(20);
 
         $pluginLinks = [];
         foreach ($plugins->enabled(AdminNavigationPlugin::class, ForumHook::AdminNavigation) as $id => [$plugin, $settings]) {
@@ -31,7 +33,9 @@ class ForumModerationController
             }
         }
 
-        $openReports = DB::table('forum_reports')->where('status', 'open')->count();
+        $reports = DB::table('forum_reports')->where('status', 'open');
+        app(ForumPermissions::class)->scopeReports($reports, $actor);
+        $openReports = $reports->count();
 
         return view('forum-core::moderation', compact('actor', 'boards', 'threads', 'pluginLinks', 'openReports'));
     }
@@ -40,6 +44,7 @@ class ForumModerationController
     {
         $access->requireModerator();
         $thread = ForumThread::query()->with('board')->findOrFail($threadId);
+        $access->assertModerates($thread->forum_board_id);
         $posts = $thread->posts()->orderBy('id')->paginate(20);
 
         return view('forum-core::moderation-posts', compact('thread', 'posts'));

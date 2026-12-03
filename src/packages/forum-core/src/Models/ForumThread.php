@@ -17,7 +17,7 @@ class ForumThread extends Model
 
     protected function casts(): array
     {
-        return ['published_at' => 'datetime', 'metadata' => 'array'];
+        return ['published_at' => 'datetime', 'last_post_at' => 'datetime', 'metadata' => 'array'];
     }
 
     public function board(): BelongsTo

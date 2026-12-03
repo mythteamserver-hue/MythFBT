@@ -12,6 +12,14 @@ New-Item -ItemType Directory -Path $stage | Out-Null
 
 Push-Location $root
 try {
+    & npm --prefix (Join-Path $root 'src') run build:forum-editor
+    if ($LASTEXITCODE -ne 0) { throw '論壇編輯器建置失敗。' }
+    $editorBuild = Join-Path $root 'src/packages/forum-core/resources/editor/build'
+    $editorVendor = Join-Path $root 'src/vendor/b2bmarket/forum-core/resources/editor/build'
+    New-Item -ItemType Directory -Force $editorVendor | Out-Null
+    foreach ($asset in @('editor.js', 'editor.css', 'LICENSES.txt')) {
+        Copy-Item -LiteralPath (Join-Path $editorBuild $asset) -Destination (Join-Path $editorVendor $asset)
+    }
     $paths = git ls-files --cached --others --exclude-standard -- src docker
     if ($LASTEXITCODE -ne 0) { throw '無法列出發行來源。' }
     foreach ($path in $paths | Sort-Object -Unique) {
@@ -24,8 +32,20 @@ try {
         New-Item -ItemType Directory -Force (Join-Path $stage $dir) | Out-Null
         New-Item -ItemType File (Join-Path $stage "$dir/.gitkeep") | Out-Null
     }
+    $buildCommit = git rev-parse HEAD
+    if ($LASTEXITCODE -ne 0) { throw '無法取得來源 Commit。' }
+    $buildDirty = [bool](git status --porcelain -- src docker release)
+    $buildInfo = [ordered]@{
+        version = $Version
+        commit = $buildCommit.Trim()
+        built_at = [DateTimeOffset]::UtcNow.ToString('o')
+        dirty = $buildDirty
+        plugin_api = '0.1.0'
+    }
+    $buildInfo | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'src/resources/forum-build.json') -Encoding utf8NoBOM
     Copy-Item (Join-Path $PSScriptRoot 'payload/*') $stage
     Copy-Item (Join-Path $PSScriptRoot '安裝說明.md') $stage
+    Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $stage 'LICENSE')
     Set-Content -LiteralPath (Join-Path $stage '.dockerignore') -Value "*`n!docker/`n!docker/php/`n!docker/php/Dockerfile"
     & robocopy (Join-Path $root 'src/vendor') (Join-Path $stage 'src/vendor') /E /XJ /XD workbench .git /XF .env .env.* auth.json *.sqlite *.sqlite-* *.log /NFL /NDL /NJS /NJH /NP
     if ($LASTEXITCODE -ge 8) { throw '複製 Composer 依賴失敗。' }

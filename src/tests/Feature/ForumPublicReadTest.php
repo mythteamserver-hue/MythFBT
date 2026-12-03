@@ -29,7 +29,12 @@ class ForumPublicReadTest extends TestCase
         $this->postContent($future, '排程內容');
 
         $this->get('/forum')->assertOk()->assertSee('general')
-            ->assertDontSee('members')->assertDontSee('inactive');
+            ->assertDontSee('members')->assertDontSee('inactive')
+            ->assertViewHas('categories', function ($categories) use ($publicBoard): bool {
+                $board = $categories->getCollection()->flatMap->boards->firstWhere('id', $publicBoard);
+
+                return $board && $board->visible_threads_count === 1 && $board->latest_visible_at !== null;
+            });
         foreach (['members', 'inactive', 'inactive-category'] as $slug) {
             $this->get("/forum/{$slug}")->assertNotFound();
         }

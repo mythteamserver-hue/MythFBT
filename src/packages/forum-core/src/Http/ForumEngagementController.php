@@ -34,7 +34,8 @@ class ForumEngagementController
         $table = DB::table('forum_thread_subscriptions');
 
         if ($data['enabled']) {
-            $this->visibleThread($access, $threadId);
+            $thread = $this->visibleThread($access, $threadId);
+            abort_unless($access->can($thread->board, 'subscribe'), 403);
             $table->insertOrIgnore($key);
         } else {
             $table->where($key)->delete();
@@ -48,6 +49,7 @@ class ForumEngagementController
         $member = $access->requireMember();
         $data = $request->validate(['reaction' => ['required', Rule::in(array_keys(self::REACTIONS))], 'enabled' => ['required', 'boolean']]);
         $thread = $this->visibleThread($access, $threadId);
+        abort_unless($access->can($thread->board, 'react'), 403);
         $target = $postId === null ? $thread : $thread->posts()->publiclyVisible()->findOrFail($postId);
         $key = [
             'user_id' => $member->id, 'reactable_type' => $postId === null ? 'thread' : 'post',
@@ -74,6 +76,7 @@ class ForumEngagementController
 
         DB::transaction(function () use ($access, $member, $threadId, $postId, $data): void {
             $thread = ForumThread::query()->readableBy($access)->lockForUpdate()->findOrFail($threadId);
+            abort_unless($access->can($thread->board, 'report'), 403);
             $target = $postId === null ? $thread : $thread->posts()->publiclyVisible()->findOrFail($postId);
             $report = [
                 'user_id' => $member->id, 'reportable_type' => $postId === null ? 'thread' : 'post',

@@ -22,6 +22,8 @@ class SellerProfile extends Model
     {
         return [
             'verified_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+            'revision' => 'integer',
         ];
     }
 

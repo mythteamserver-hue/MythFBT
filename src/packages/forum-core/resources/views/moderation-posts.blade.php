@@ -1,4 +1,4 @@
-@extends('forum-core::layout')
+@extends('forum-core::admin-layout')
 
 @section('title', $thread->title)
 

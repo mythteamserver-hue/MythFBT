@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserProfile extends Model
 {
+    protected function casts(): array
+    {
+        return ['is_public' => 'boolean'];
+    }
+
     protected $fillable = [
         'user_id',
         'display_name',

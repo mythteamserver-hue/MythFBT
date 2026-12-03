@@ -2,6 +2,7 @@
 
 namespace B2BMarket\ForumCore\Http;
 
+use B2BMarket\ForumCore\Identity\ForumAccess;
 use B2BMarket\ForumCore\Models\ForumThread;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -9,7 +10,7 @@ use Illuminate\View\View;
 
 class ForumSearchController
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, ForumAccess $access): View
     {
         $data = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
         $keyword = trim($data['q'] ?? '');
@@ -17,7 +18,7 @@ class ForumSearchController
 
         if ($keyword !== '') {
             $pattern = '%'.strtr(mb_strtolower($keyword), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
-            $threads = ForumThread::query()->publiclyVisible()->with('board')
+            $threads = ForumThread::query()->publiclyVisible()->readableBy($access)->with('board')
                 ->where(function (Builder $query) use ($pattern): void {
                     $query->whereRaw("lower(forum_threads.title) LIKE ? ESCAPE '!'", [$pattern])
                         ->orWhereHas('posts', fn (Builder $posts) => $posts->publiclyVisible()

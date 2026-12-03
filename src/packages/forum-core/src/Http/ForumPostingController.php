@@ -52,6 +52,10 @@ class ForumPostingController
 
     private function toThread(string $boardSlug, ForumThread $thread): RedirectResponse
     {
+        if ($thread->review_pending) {
+            return redirect()->route('forum.member.submissions')->with('success', '已送出審核，通過後才會公開。');
+        }
+
         return redirect()->route('forum.thread', [$boardSlug, $thread->id, $thread->slug]);
     }
 

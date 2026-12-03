@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task_id": "e4e951a6-0086-443b-8843-9ec46d663e85",
+  "title": "本地交接範例，請先複製並更換 task_id",
+  "objective": "只修改隔離示範檔，不修改網站功能。",
+  "allowed_paths": ["storage/ai-handoff-fixtures/example/probe.php"],
+  "operations": ["create", "update"],
+  "acceptance": ["PHP 語法檢查通過", "沒有修改範圍外檔案"],
+  "verification": [
+    {"id": "git-diff-check"},
+    {"id": "php-lint", "paths": ["storage/ai-handoff-fixtures/example/probe.php"]}
+  ],
+  "timeout_seconds": 900
+}

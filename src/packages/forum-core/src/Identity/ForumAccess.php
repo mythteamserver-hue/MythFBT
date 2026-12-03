@@ -2,6 +2,7 @@
 
 namespace B2BMarket\ForumCore\Identity;
 
+use B2BMarket\ForumCore\ForumPermissions;
 use B2BMarket\ForumCore\Models\ForumBoard;
 use B2BMarket\ForumCore\Plugins\AdultVerificationProvider;
 use B2BMarket\ForumCore\Plugins\AdultVerificationResult;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 
 final readonly class ForumAccess
 {
-    public function __construct(private ForumIdentity $identity, private Request $request, private PluginRegistry $plugins) {}
+    public function __construct(private ForumIdentity $identity, private Request $request, private PluginRegistry $plugins, private ForumPermissions $permissions) {}
 
     public function member(): ?ForumActor
     {
@@ -71,7 +72,31 @@ final readonly class ForumAccess
 
     public function canWrite(ForumBoard $board): bool
     {
-        return $this->member() !== null && ! $board->is_read_only;
+        return $this->can($board, 'create');
+    }
+
+    public function can(ForumBoard $board, string $ability): bool
+    {
+        return $this->permissions->allowed($board, $ability, $this->member());
+    }
+
+    public function requireSuperAdmin(): ForumActor
+    {
+        $actor = $this->requireModerator();
+        abort_unless($actor->role === ForumRole::SuperAdmin, 403);
+
+        return $actor;
+    }
+
+    public function moderatorBoards(): ?array
+    {
+        return $this->permissions->moderatorBoards($this->requireModerator());
+    }
+
+    public function assertModerates(int $board): void
+    {
+        $allowed = $this->moderatorBoards();
+        abort_unless($allowed === null || in_array($board, $allowed, true), 404);
     }
 
     public function declareAdult(): void
