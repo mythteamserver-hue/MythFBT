@@ -1,15 +1,15 @@
 # GitHub 公開發布準備與檢查紀錄
 
-更新日期：2026-12-04。操作者改以目前登入帳號建立公開儲存庫 `mythteamserver-hue/MythFBT`，並已確認使用 GPL v3.0；本專案採 `GPL-3.0-only`。已建立公開空儲存庫並設定本機 origin；未 commit、push 或建立 tag/Release。
+更新日期：2026-12-04。公開儲存庫為 `mythteamserver-hue/MythFBT`，本專案採 `GPL-3.0-only`。原始碼已提交並推送至 main，功能提交為 `0cba89ff27ade6567507093e1ede1247a2b12013`；已核對遠端 SHA 一致。未建立 tag/Release，亦未升級專案外的 8015 安裝目錄。
 
 ## 1. 目前檢查結果
 
 | 項目 | 實際結果／限制 |
 | --- | --- |
-| Git 分支 | main；保留原有髒工作樹，不自動重設或提交 |
-| Git 遠端 | origin 已設定為 https://github.com/mythteamserver-hue/MythFBT.git；GitHub CLI 已驗證 PUBLIC、isEmpty=true |
-| 既有提交 | 13 個；本次沒有增加提交 |
-| 候選檔案掃描 | 初始 355 個、整理後 350 個 tracked/untracked 非忽略路徑（generated build 已排除）；指定金鑰模式未見命中 |
+| Git 分支 | main；原有功能與本次變更一併提交，沒有 reset、stash 或重寫既有歷史 |
+| Git 遠端 | origin 為 https://github.com/mythteamserver-hue/MythFBT.git；已驗證 PUBLIC、isEmpty=false、預設分支 main |
+| 既有提交 | 保留原有 13 個提交；另建立功能來源提交 0cba89f 與本頁等文件紀錄 |
+| 候選檔案掃描 | 首次功能提交包含 355 個來源路徑；指定金鑰模式未見命中。已追蹤的 src/.npmrc 經核對僅含 ignore-scripts=true、audit=true |
 | 歷史檢查 | 13 個提交未見指定的敏感檔名或 private key/GitHub token/AWS key/非空 Laravel APP_KEY 模式 |
 | 部署資訊 | 初步候選文字掃描未見指定維護者帳號／現用公開 IP 的硬編碼參照 |
 | 授權 | 已加入 GNU 官方 GPLv3 全文，SPDX 為 GPL-3.0-only；第三方 notices 仍需保留與核對 |
@@ -18,6 +18,8 @@
 上述是有限規則的初步檢查，不是完整秘密偵測、第三方相依套件漏洞稽核或公開授權審查。發布前仍須審查新提交內容與素材來源。發現憑證需先撤銷/輪替；忽略檔案不能清除已提交的歷史。
 
 本次實際驗證：62 個本地文件連結、2 個本地 AI PowerShell 命令區塊語法、環境範例與敏感/產物排除規則、既有與新增文件空白檢查均通過。H1 工具 41 項測試通過，Status 回傳 state=none。未安裝依賴、未更改執行中服務，也未做新機器完整重建、網站 feature tests 或 MSI／ZIP 重建。
+
+首次來源提交追加驗證：146 項 PHPUnit、1545 assertions 通過；版面相關 35 項通過；16 組桌面/平板/手機格數視覺檢查未見水平溢出，10 個圖牌載入。PHP 語法、migration status、風格路由與 staged diff --check 通過；編輯器以既有依賴建置成功。完整新機器重建與 MSI／ZIP 重建仍未執行。
 
 ## 2. 應發布與不應發布
 
@@ -39,7 +41,7 @@
 - [x] 建立 CONTRIBUTING、SECURITY 與 GitHub 問題/PR 模板。
 - [x] 公開目標確定為 mythteamserver-hue/MythFBT；專案授權確定為 GPL-3.0-only。
 - [x] 確認目前登入帳號可建立與存取儲存庫。
-- [ ] 首次推送後確認預設分支；目前空儲存庫尚無分支提交。
+- [x] 首次推送後確認預設分支為 main，遠端包含本次來源提交。
 - [ ] 核對原創圖片、字型、編輯器等素材/相依 notices 與授權相容性。
 - [ ] 審查準備提交的完整 diff，包含既有未追蹤功能；不以 git add . 取代審查。
 - [ ] 在乾淨新副本重建依賴、編輯器與開發站，執行網站 feature/authorization/ownership tests。

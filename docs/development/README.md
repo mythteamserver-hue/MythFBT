@@ -61,7 +61,7 @@ php artisan test --compact --filter=ForumPublicReadTest
 
 `phpunit.xml` 使用 SQLite :memory:，但執行前仍要確認 APP_ENV/DB_URL 等沒有覆寫到正式連線。缺 PDO SQLite/GD 等條件時記錄未驗證，不偷偷換正式資料庫。migration status 僅在已初始化且確認是開發資料庫的環境查詢。
 
-本次 GitHub 文件整理未重新跑全站 feature tests，不能將過往測試通過當成此次新的全站驗收。
+2026-12-04 首次來源提交前，已在既有 PHP 8.4.26/GD 容器、SQLite :memory: 重跑完整 PHPUnit：146 項、1545 assertions 通過，另完成編輯器建置。這不等於已在乾淨新機器完成 clone 到啟動的 end-to-end 重建；詳細紀錄見 [發布檢查表](../releases/github-preparation.md)。
 
 ## 5. 對應文件
 
