@@ -103,12 +103,40 @@ class ForumBoardGridTest extends TestCase
         if (! is_dir($directory)) {
             mkdir($directory, 0755, true);
         }
-        foreach (['official-announcement' => [500, 170], 'board-icons' => [900, 900]] as $asset => [$width, $height]) {
-            $response = app(ForumImageAssets::class)->response(resource_path('community/'.$asset.'.png'), $width, $height);
-            copy($response->getFile()->getPathname(), $directory.'/'.$asset.'.png');
+        foreach (BoardArtwork::files() as $asset => $file) {
+            if ($asset === 'board-icons') {
+                continue;
+            }
+            $response = app(ForumImageAssets::class)->response(resource_path('community/'.$file), 500, 170);
+            copy($response->getFile()->getPathname(), $directory.'/'.$file);
             $url = route(PluginRoutes::name('b2bmarket/secondary-banner', 'public', 'board-art'), ['asset' => $asset]);
-            $html = str_replace($url, './'.$asset.'.png', $html);
+            $html = str_replace($url, './'.$file, $html);
         }
         file_put_contents($directory.'/forum.html', $html);
+    }
+
+    public function test_each_default_board_uses_a_distinct_wide_plaque_with_revalidation_and_plugin_checks(): void
+    {
+        $this->seed(ForumFoundationSeeder::class);
+        DB::table('forum_plugins')->insert(['id' => 'b2bmarket/secondary-banner', 'version' => '1.0.0', 'enabled' => true, 'settings' => '{}', 'created_at' => now(), 'updated_at' => now()]);
+        $assets = [];
+        foreach (ForumBoard::all() as $board) {
+            $art = BoardArtwork::forBoard($board);
+            $expected = $board->slug === 'official' ? 'official-announcement' : 'board-'.$board->slug;
+            $this->assertSame($expected, $art['asset']);
+            $assets[] = $art['asset'];
+            $response = $this->get('/extensions/b2bmarket/secondary-banner/board-art/'.$art['asset'])->assertOk()->assertHeader('Content-Type', 'image/png');
+            [$width, $height] = getimagesize($response->baseResponse->getFile()->getPathname());
+            $this->assertLessThanOrEqual(500, $width);
+            $this->assertLessThanOrEqual(170, $height);
+            $this->assertGreaterThan(2.7, $width / $height);
+            $this->assertLessThan(3.2, $width / $height);
+        }
+        $this->assertCount(10, array_unique($assets));
+        $url = '/extensions/b2bmarket/secondary-banner/board-art/board-updates';
+        $etag = $this->get($url)->assertOk()->headers->get('ETag');
+        $this->withHeader('If-None-Match', $etag)->get($url)->assertStatus(304);
+        DB::table('forum_plugins')->where('id', 'b2bmarket/secondary-banner')->update(['enabled' => false]);
+        $this->get($url)->assertNotFound();
     }
 }

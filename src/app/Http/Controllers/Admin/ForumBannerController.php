@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Community\BoardArtwork;
 use App\Services\Community\ForumBanner;
 use App\Services\Community\ForumImageAssets;
 use App\Services\Community\SecondaryBannerPlugin;
@@ -17,11 +18,9 @@ class ForumBannerController
     public function boardArt(string $asset): BinaryFileResponse
     {
         abort_unless(SecondaryBannerPlugin::enabled(), 404);
-        [$file, $width, $height] = match ($asset) {
-            'official-announcement' => ['official-announcement.png', 500, 170],
-            'board-icons' => ['board-icons.png', 900, 900],
-            default => abort(404),
-        };
+        $file = BoardArtwork::files()[$asset] ?? null;
+        abort_if($file === null, 404);
+        [$width, $height] = $asset === 'board-icons' ? [900, 900] : [500, 170];
 
         return app(ForumImageAssets::class)->response(resource_path('community/'.$file), $width, $height);
     }
