@@ -52,4 +52,6 @@
 - 隔離測試回應產生的 HTML 以瀏覽器驗證 1440／1024／768／390px 各 2／3／4／5 格，共 16 組；10 個圖片載入，未見水平溢出。這是版型視覺驗證，不冒充真實會員登入後的 E2E。
 - 暫時公開預覽檔已移回 Git 忽略的 `.ai/handoff/runtime/previews`，不提交截圖、測試 HTML、runtime 或帳號資料。
 
-本次更新開發工作資料夾與 GitHub 原始碼。已安裝的 8015 發行版使用專案外安裝路徑，沒有在本階段覆寫；舊 0.9.17 MSI／ZIP 不含此新功能，安裝版需另循核准的建置／升級流程更新。
+2026-12-05 經操作者授權，8015 安裝站已由 0.9.17 升級為 0.9.18，來源 Commit 為 `ddd76c44db09dad81f401acfbc61d881692b9d2f`。新版 MSI／ZIP 與 SHA256SUMS 位於 `dist`；升級前已將 PostgreSQL dump、storage、原安裝包及設定備份至 Git 忽略的 `backups/upgrade-0.9.18-*`。正式站設定檔雜湊及帳號／文章／版面／商品數量核對一致，migrations 均為 Ran。內網與既有公網網址在本機瀏覽器驗證 10 張圖牌載入，桌面 3 欄、390px 手機 1 欄，均無水平溢出；這不代表已從獨立外部網路測試。Windows 的 127.0.0.1 WSL 轉送觀察到間歇連線重設，重啟論壇 nginx 後仍於並行圖片請求重現；內網／公網網址未重現，未調整全域 WSL、防火牆或 NAT。
+
+升級後重新執行隔離 SQLite 完整測試：147 tests／1649 assertions 全部通過；正式安裝站 PHP 語法、migration status、appearance routes、未登入後台重新導向、圖片 ETag／304 及 git diff --check 通過。
